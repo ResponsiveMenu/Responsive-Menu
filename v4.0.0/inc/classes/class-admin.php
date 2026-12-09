@@ -81,12 +81,26 @@ class Admin {
 			wp_send_json_error( __( 'You can\'t edit global settings!', 'responsive-menu' ) );
 		}
 
-		$options   = array();
-		$form_data = isset( $_POST['form'] ) ? rm_sanitize_rec_array( wp_unslash( $_POST['form'] ) ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
-		wp_parse_str( $form_data, $options );
+		$options = array();
+
+		/*
+		 * The form arrives as one URL-encoded string (jQuery .serialize()). Parse it into fields
+		 * before sanitizing anything: sanitize_text_field() strips every %XX octet, so running it
+		 * over the encoded string deleted { } : ; # > and newlines from every value - which left
+		 * the Custom CSS setting saving garbage.
+		 */
+		$form_data = isset( $_POST['form'] ) ? wp_unslash( $_POST['form'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- each parsed value is sanitized below.
+		wp_parse_str( is_string( $form_data ) ? $form_data : '', $options );
 
 		foreach ( $options as $key => $value ) {
-			$options[ $key ] = sanitize_text_field( $value );
+			if ( is_array( $value ) ) {
+				$options[ $key ] = rm_sanitize_rec_array( $value );
+			} elseif ( 'rmp_custom_css' === $key ) {
+				// Keep CSS syntax and line breaks; strip tags so the value cannot close the <style> it is printed in.
+				$options[ $key ] = wp_strip_all_tags( $value );
+			} else {
+				$options[ $key ] = sanitize_text_field( $value );
+			}
 		}
 
 		update_option( 'rmp_global_setting_options', $options );
