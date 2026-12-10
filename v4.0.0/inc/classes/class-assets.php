@@ -95,7 +95,9 @@ class Assets {
 			$post_type = sanitize_text_field( wp_unslash( $_GET['post_type'] ) );
 		}
 
-		if ( 'rmp_menu' !== $post_type || ! current_user_can( 'edit_theme_options' ) ) {
+		// The settings and themes screens are gated on manage_options, the menu editor on edit_theme_options;
+		// both need rmpObject and the nonce.
+		if ( 'rmp_menu' !== $post_type || ! ( current_user_can( 'manage_options' ) || current_user_can( 'edit_theme_options' ) ) ) {
 			return;
 		}
 
