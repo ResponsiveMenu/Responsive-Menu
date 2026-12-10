@@ -50,7 +50,7 @@ class Assets {
 	 */
 	public function rmp_menu_editor_style_inline() {
 		$editor = filter_input( INPUT_GET, 'editor', FILTER_SANITIZE_URL );
-		if ( ! empty( $editor ) && 'rmp_menu' === get_post_type() && current_user_can( 'administrator' ) ) {
+		if ( ! empty( $editor ) && 'rmp_menu' === get_post_type() && current_user_can( 'edit_theme_options' ) ) {
 			$css_data = 'html.wp-toolbar {
 				margin: 0;
 				padding: 0 !important;
@@ -95,7 +95,9 @@ class Assets {
 			$post_type = sanitize_text_field( wp_unslash( $_GET['post_type'] ) );
 		}
 
-		if ( 'rmp_menu' !== $post_type || ! current_user_can( 'administrator' ) ) {
+		// The settings and themes screens are gated on manage_options, the menu editor on edit_theme_options;
+		// both need rmpObject and the nonce.
+		if ( 'rmp_menu' !== $post_type || ! ( current_user_can( 'manage_options' ) || current_user_can( 'edit_theme_options' ) ) ) {
 			return;
 		}
 

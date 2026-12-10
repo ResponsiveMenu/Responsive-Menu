@@ -1,3 +1,4 @@
+<?php defined( 'ABSPATH' ) || exit; ?>
 <li class="rmp-accordion-item rmp-order-item">
 	<div class="rmp-accordion-title rmp-order-item-title">
 		<span class="item-title"><?php esc_html_e( 'Menu', 'responsive-menu' ); ?></span>
