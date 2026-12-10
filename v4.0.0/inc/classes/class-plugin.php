@@ -162,6 +162,8 @@ class Plugin {
 	 * Function to hide the admin notice permanent.
 	 */
 	public function rmp_upgrade_pro_notice_dismiss() {
+		check_ajax_referer( 'rmp_nonce', 'ajax_nonce' );
+
 		$user_id = get_current_user_id();
 		update_user_meta( $user_id, 'rmp_upgrade_pro_admin_notice', true );
 	}

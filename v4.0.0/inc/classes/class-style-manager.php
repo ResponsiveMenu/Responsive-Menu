@@ -1621,6 +1621,45 @@ class Style_Manager {
 	}
 
 	/**
+	 * Validate a user-supplied colour before it is written into a stylesheet.
+	 *
+	 * sanitize_text_field() does not constrain a value to a colour, so a value such as
+	 * `red; } body { ... }` used to inject arbitrary rules into every frontend page.
+	 * Accept hex, rgb(a)/hsl(a) and named colours; anything else is dropped.
+	 *
+	 * @param mixed $color Raw colour value.
+	 *
+	 * @return string Valid colour, or an empty string.
+	 */
+	private function sanitize_css_color( $color ) {
+		if ( ! is_string( $color ) ) {
+			return '';
+		}
+
+		$color = trim( $color );
+
+		if ( '' === $color ) {
+			return '';
+		}
+
+		$hex = sanitize_hex_color( $color );
+		if ( ! empty( $hex ) ) {
+			return $hex;
+		}
+
+		// Named colours (red, transparent, currentColor): letters only, so nothing can break out of the declaration.
+		if ( preg_match( '/^[a-z]{3,20}$/i', $color ) ) {
+			return $color;
+		}
+
+		if ( preg_match( '/^(rgba?|hsla?)\(\s*-?[\d.]+(deg|%)?\s*,\s*[\d.]+%?\s*,\s*[\d.]+%?\s*(,\s*[\d.]+%?\s*)?\)$/i', $color ) ) {
+			return $color;
+		}
+
+		return '';
+	}
+
+	/**
 	 * Build dynamic social icon colors CSS.
 	 *
 	 * @param array $options Menu options array.
@@ -1641,8 +1680,8 @@ class Style_Manager {
 		$base    = '#rmp-menu-social-icons-' . $menu_id;
 
 		foreach ( $options['menu_social_icons'] as $index => $icon ) {
-			$color = ! empty( $icon['color'] ) ? sanitize_text_field( $icon['color'] ) : '';
-			$hover = ! empty( $icon['hover_color'] ) ? sanitize_text_field( $icon['hover_color'] ) : '';
+			$color = ! empty( $icon['color'] ) ? $this->sanitize_css_color( $icon['color'] ) : '';
+			$hover = ! empty( $icon['hover_color'] ) ? $this->sanitize_css_color( $icon['hover_color'] ) : '';
 
 			if ( '' === $color && '' === $hover ) {
 				continue;

@@ -53,7 +53,7 @@ class Editor {
 	 */
 	public function render_menu_editor_page() {
 		$editor = filter_input( INPUT_GET, 'editor', FILTER_SANITIZE_URL );
-		if ( ! empty( $editor ) && 'rmp_menu' === get_post_type() && current_user_can( 'administrator' ) ) {
+		if ( ! empty( $editor ) && 'rmp_menu' === get_post_type() && current_user_can( 'edit_theme_options' ) ) {
 			set_current_screen();
 			include RMP_PLUGIN_PATH_V4 . '/templates/rmp-editor.php';
 			exit;

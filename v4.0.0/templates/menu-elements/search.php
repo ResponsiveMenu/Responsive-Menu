@@ -1,3 +1,4 @@
+<?php defined( 'ABSPATH' ) || exit; ?>
 
 <li class="rmp-accordion-item rmp-order-item">
 	<div class="rmp-accordion-title rmp-order-item-title">

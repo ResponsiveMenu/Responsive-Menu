@@ -7,6 +7,8 @@
 
 namespace RMP\Features\Inc\Helpers;
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Auto loader function.
  *
