@@ -341,7 +341,7 @@ class Theme_Manager {
 	public function rmp_theme_delete() {
 		check_ajax_referer( 'rmp_nonce', 'ajax_nonce' );
 
-		if ( ! current_user_can( 'edit_theme_options' ) ) {
+		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_send_json_error( array( 'message' => __( 'You can not delete themes !', 'responsive-menu' ) ) );
 		}
 
