@@ -798,7 +798,10 @@ jQuery( document ).ready( function( jQuery ) {
 		jQuery.ajax( {
 			type: "POST",
 			url: rmpObject.ajaxURL,
-			data: 'action=rmp_upgrade_admin_notice_dismiss',
+			data: {
+				action: 'rmp_upgrade_admin_notice_dismiss',
+				ajax_nonce: rmpObject.ajax_nonce
+			},
 		});
 	});
 

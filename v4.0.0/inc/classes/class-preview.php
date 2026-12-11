@@ -71,6 +71,10 @@ class Preview {
 	public function enable_menu_item() {
 		check_ajax_referer( 'rmp_nonce', 'ajax_nonce' );
 
+		if ( ! current_user_can( 'edit_theme_options' ) ) {
+			wp_send_json_error( array( 'message' => esc_html__( 'You are not allowed to edit menus.', 'responsive-menu' ) ) );
+		}
+
 		$menu_id = isset( $_POST['menu_id'] ) ? absint( wp_unslash( $_POST['menu_id'] ) ) : 0;
 
 		if ( empty( $menu_id ) ) {

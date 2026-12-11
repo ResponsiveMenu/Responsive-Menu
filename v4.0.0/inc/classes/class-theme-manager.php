@@ -223,7 +223,7 @@ class Theme_Manager {
 	public function rmp_theme_apply() {
 		check_ajax_referer( 'rmp_nonce', 'ajax_nonce' );
 
-		if ( ! current_user_can( 'administrator' ) ) {
+		if ( ! current_user_can( 'edit_theme_options' ) ) {
 			wp_send_json_error( array( 'message' => __( 'You can not apply themes !', 'responsive-menu' ) ) );
 		}
 
@@ -341,7 +341,7 @@ class Theme_Manager {
 	public function rmp_theme_delete() {
 		check_ajax_referer( 'rmp_nonce', 'ajax_nonce' );
 
-		if ( ! current_user_can( 'administrator' ) ) {
+		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_send_json_error( array( 'message' => __( 'You can not delete themes !', 'responsive-menu' ) ) );
 		}
 
@@ -1545,6 +1545,10 @@ class Theme_Manager {
 		// Check nonce to verify the authenticate upload file.
 		check_ajax_referer( 'rmp_nonce', 'ajax_nonce' );
 
+		if ( ! current_user_can( 'edit_theme_options' ) ) {
+			wp_send_json_error( array( 'message' => esc_html__( 'You are not allowed to manage menu themes.', 'responsive-menu' ) ) );
+		}
+
 		return wp_send_json_success(
 			array(
 				'message' => esc_html__( 'Cache data updated !', 'responsive-menu' ),
@@ -1563,7 +1567,12 @@ class Theme_Manager {
 	public function is_customizer() {
 		$is_customizer_request = false;
 		if ( ! empty( $_SERVER['HTTP_REFERER'] ) ) {
-			wp_parse_str( wp_parse_url( esc_url_raw( wp_unslash( $_SERVER['HTTP_REFERER'] ) ) )['query'], $params );
+			$referer = wp_parse_url( esc_url_raw( wp_unslash( $_SERVER['HTTP_REFERER'] ) ) );
+			$params  = array();
+			// A referer without a query string has no 'query' key (PHP 8 warning, then null into wp_parse_str()).
+			if ( ! empty( $referer['query'] ) ) {
+				wp_parse_str( $referer['query'], $params );
+			}
 			if ( ! empty( $params['action'] ) && ! empty( $params['editor'] ) ) {
 				$is_customizer_request = true;
 			}
