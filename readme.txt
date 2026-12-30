@@ -131,9 +131,9 @@ Free support is on the [WordPress.org support forum](https://wordpress.org/suppo
 
 == Changelog ==
 = 4.7.7 (30th December 2026) =
-* Enhancement: Moved the skip link ahead of the mobile menu so keyboard users can reach page content first
-* Enhancement: Hid page content behind the open off-canvas menu from screen readers and keyboard focus
-* Bug: Fixed low colour contrast in the default current item and active button colours for new menus
+* Enhancement: Moved the skip link ahead of the mobile menu for keyboard navigation
+* Enhancement: Hid content behind the open menu from screen readers and keyboard
+* Enhancement: Improved default colour contrast for current item and active button
 
 = 4.7.6 (11th December 2026) =
 * Bug: Fixed Custom CSS not saving correctly in global settings
