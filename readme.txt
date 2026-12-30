@@ -3,7 +3,7 @@ Contributors: expresstech, responsivemenu, moha12351, infosatech
 Tags: mobile menu, hamburger menu, off canvas menu, accessibility, responsive menu
 Requires at least: 3.6
 Tested up to: 7.2
-Stable tag: 4.7.6
+Stable tag: 4.7.7
 Requires PHP: 7.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -130,6 +130,11 @@ Free support is on the [WordPress.org support forum](https://wordpress.org/suppo
 7. Your responsive menu live on the front end.
 
 == Changelog ==
+= 4.7.7 (30th December 2026) =
+* Enhancement: Moved the skip link ahead of the mobile menu so keyboard users can reach page content first
+* Enhancement: Hid page content behind the open off-canvas menu from screen readers and keyboard focus
+* Bug: Fixed low colour contrast in the default current item and active button colours for new menus
+
 = 4.7.6 (11th December 2026) =
 * Bug: Fixed Custom CSS not saving correctly in global settings
 * Security: Hardened capability checks, nonces, colour sanitization and direct file access protection
