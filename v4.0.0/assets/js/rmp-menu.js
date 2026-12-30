@@ -364,11 +364,13 @@ jQuery( document ).ready( function( jQuery ) {
 							-1 !== nodes.indexOf( sibling ) ||
 							// Left alone: anything that holds part of the menu, nodes that
 							// are already inert, non-rendered tags, other menu panels, the
-							// page overlay (a tap on it closes the menu) and the WooCommerce
-							// mini-cart drawer, which opens from inside the panel.
+							// page overlay (a tap on it closes the menu), the WooCommerce
+							// mini-cart drawer, which opens from inside the panel, and the
+							// header bar's own items (title, search, cart), which stay on
+							// screen beside the trigger.
 							sibling.hasAttribute( 'inert' ) ||
 							/^(SCRIPT|STYLE|LINK|META|TEMPLATE|NOSCRIPT)$/.test( sibling.tagName ) ||
-							jQuery( sibling ).is( '.rmp-container, .rmp-page-overlay, .rmp-mini-cart-drawer, .rmp-mini-cart-overlay' ) ||
+							jQuery( sibling ).is( '.rmp-container, .rmp-page-overlay, .rmp-mini-cart-drawer, .rmp-mini-cart-overlay, .rmp-header-bar-container *' ) ||
 							keep.some( function ( kept ) {
 								return sibling.contains( kept );
 							} )
