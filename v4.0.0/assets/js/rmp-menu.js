@@ -188,6 +188,9 @@ jQuery( document ).ready( function( jQuery ) {
 				self.syncHiddenState();
 			} );
 
+			// The theme's skip link must stay the first thing a keyboard user reaches.
+			this.putSkipLinkFirst();
+
 			// Add rmp-topmenu-active class to current menu item on load
 			this.setActiveMenuItemOnLoad();
 
@@ -311,11 +314,120 @@ jQuery( document ).ready( function( jQuery ) {
 			if ( isOpen || ! this.isOffCanvas() ) {
 				container.removeAttribute( 'aria-hidden' );
 				container.removeAttribute( 'inert' );
+
+				// While the panel covers the page, the page behind it is out of reach -
+				// for screen readers as well as the keyboard.
+				this.setBackgroundInert( isOpen && this.isOffCanvas() );
 				return;
 			}
 
 			container.setAttribute( 'aria-hidden', 'true' );
 			container.setAttribute( 'inert', '' );
+			this.setBackgroundInert( false );
+		}
+
+		/**
+		 * Make everything outside the open panel inert, or undo it.
+		 *
+		 * The Tab loop keeps keyboard focus inside the panel, but a screen reader's
+		 * virtual cursor ignores focus and could still read and activate the page
+		 * behind it. Core's navigation overlay avoids that by being a modal dialog.
+		 * Here the trigger that closes the panel sits outside the container, so
+		 * aria-modal would hide the close control too; instead every sibling on the
+		 * path from the panel (and its triggers) up to <body> is marked inert, and
+		 * only the nodes this call changed are restored afterwards.
+		 *
+		 * @param {boolean} inert True to make the background inert, false to restore it.
+		 */
+		setBackgroundInert( inert ) {
+			if ( ! inert ) {
+				if ( this.inertNodes ) {
+					this.inertNodes.forEach( function ( node ) {
+						node.removeAttribute( 'inert' );
+					} );
+					this.inertNodes = null;
+				}
+				return;
+			}
+
+			if ( this.inertNodes ) {
+				return;
+			}
+
+			const keep  = jQuery( this.container ).add( this.trigger ).toArray();
+			const nodes = [];
+
+			keep.forEach( function ( element ) {
+				for ( let node = element; node && node !== document.body && node.parentElement; node = node.parentElement ) {
+					Array.prototype.forEach.call( node.parentElement.children, function ( sibling ) {
+						if (
+							-1 !== nodes.indexOf( sibling ) ||
+							// Left alone: anything that holds part of the menu, nodes that
+							// are already inert, non-rendered tags, other menu panels, the
+							// page overlay (a tap on it closes the menu), the WooCommerce
+							// mini-cart drawer, which opens from inside the panel, and the
+							// header bar's own items (title, search, cart), which stay on
+							// screen beside the trigger.
+							sibling.hasAttribute( 'inert' ) ||
+							/^(SCRIPT|STYLE|LINK|META|TEMPLATE|NOSCRIPT)$/.test( sibling.tagName ) ||
+							jQuery( sibling ).is( '.rmp-container, .rmp-page-overlay, .rmp-mini-cart-drawer, .rmp-mini-cart-overlay, .rmp-header-bar-container *' ) ||
+							keep.some( function ( kept ) {
+								return sibling.contains( kept );
+							} )
+						) {
+							return;
+						}
+
+						nodes.push( sibling );
+					} );
+				}
+			} );
+
+			nodes.forEach( function ( node ) {
+				node.setAttribute( 'inert', '' );
+			} );
+
+			this.inertNodes = nodes;
+		}
+
+		/**
+		 * Move the theme's "Skip to content" link ahead of the menu trigger.
+		 *
+		 * The menu prints on wp_body_open, which runs before classic themes print their
+		 * skip link and before core inserts its own ahead of .wp-site-blocks in block
+		 * themes, so the trigger came first in the tab order (WCAG 2.4.1). The link is
+		 * moved only when it really follows the trigger, and only once per page even
+		 * with several menus.
+		 */
+		putSkipLinkFirst() {
+			if ( RmpMenu.skipLinkPlaced ) {
+				return;
+			}
+
+			const trigger  = jQuery( this.primaryTrigger ).get( 0 );
+			const skipLink = document.querySelector( '#wp-skip-link, a.skip-link[href^="#"]' );
+
+			if ( ! trigger || ! skipLink ) {
+				return;
+			}
+
+			RmpMenu.skipLinkPlaced = true;
+
+			if ( ! ( trigger.compareDocumentPosition( skipLink ) & Node.DOCUMENT_POSITION_FOLLOWING ) ) {
+				return;
+			}
+
+			// Insert before the trigger's top-level ancestor, not the trigger itself: the
+			// trigger may sit in the header bar, which is display:none on desktop and would
+			// hide the skip link there too.
+			let anchor = trigger;
+			while ( anchor.parentElement && anchor.parentElement !== document.body ) {
+				anchor = anchor.parentElement;
+			}
+
+			if ( anchor.parentElement === document.body ) {
+				document.body.insertBefore( skipLink, anchor );
+			}
 		}
 
 		/**
