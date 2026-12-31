@@ -130,7 +130,7 @@ Free support is on the [WordPress.org support forum](https://wordpress.org/suppo
 7. Your responsive menu live on the front end.
 
 == Changelog ==
-= 4.7.7 (30th December 2026) =
+= 4.7.7 (31st December 2026) =
 * Enhancement: Moved the skip link ahead of the mobile menu for keyboard navigation
 * Enhancement: Hid content behind the open menu from screen readers and keyboard
 * Enhancement: Improved default colour contrast for current item and active button
